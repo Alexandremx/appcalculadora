@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Nexus | Design Profissional</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', 'Poppins', 'Inter', 'Arial', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at 20% 30%, #0a0a2a, #030318);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Efeito de fundo animado com partículas e ondas */
+.animated-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    background: linear-gradient(125deg, #0f0c29, #1a1a3e, #24243e, #0a0f2a, #1a1a4e);
+    background-size: 400% 400%;
+    animation: aurora 12s ease infinite;
+}
+
+@keyframes aurora {
+    0% { background-position: 0% 50%; }
+    25% { background-position: 50% 70%; }
+    50% { background-position: 100% 50%; }
+    75% { background-position: 50% 30%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Partículas flutuantes */
+.particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+}
+
+.particle {
+    position: absolute;
+    background: rgba(0, 255, 255, 0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: floatParticle linear infinite;
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+}
+
+@keyframes floatParticle {
+    0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.6;
+    }
+    90% {
+        opacity: 0.4;
+    }
+    100% {
+        transform: translateY(-100vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+/* Onda de luz sutil no fundo */
+.wave-light {
+    position: fixed;
+    bottom: -20%;
+    left: -10%;
+    width: 120%;
+    height: 60%;
+    background: radial-gradient(ellipse at center, rgba(0, 200, 255, 0.08), transparent);
+    filter: blur(60px);
+    animation: waveMove 8s ease-in-out infinite;
+    z-index: -1;
+}
+
+@keyframes waveMove {
+    0%, 100% { transform: translateX(0) translateY(0) scale(1); opacity: 0.5; }
+    50% { transform: translateX(5%) translateY(-5%) scale(1.1); opacity: 0.8; }
+}
+
+/* Container principal com efeito glassmorphism */
+.container {
+    background: rgba(10, 14, 23, 0.65);
+    backdrop-filter: blur(18px);
+    border-radius: 42px;
+    padding: 28px 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 255, 255, 0.15), 0 0 30px rgba(0, 200, 255, 0.3);
+    width: 420px;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0, 255, 255, 0.25);
+}
+
+.container:hover {
+    box-shadow: 0 25px 55px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 255, 255, 0.4), 0 0 40px rgba(0, 200, 255, 0.5);
+    transform: translateY(-2px);
+}
+
+/* Relógio elegante */
+.clock {
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px);
+    color: #0ff;
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    border-radius: 28px;
+    font-family: 'Courier New', 'Fira Code', monospace;
+    letter-spacing: 3px;
+    font-weight: 600;
+    text-shadow: 0 0 8px #0ff, 0 0 15px rgba(0, 255, 255, 0.5);
+    box-shadow: inset 0 0 8px rgba(0, 255, 255, 0.2), 0 4px 12px rgba(0,0,0,0.3);
+    border: 1px solid rgba(0, 255, 255, 0.3);
+    transition: all 0.2s;
+}
+
+/* Display moderno */
+.display {
+    width: 100%;
+    height: 90px;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+    color: #0f0;
+    font-size: 42px;
+    text-align: right;
+    padding: 18px 22px;
+    border-radius: 28px;
+    margin-bottom: 22px;
+    overflow-x: auto;
+    white-space: nowrap;
+    font-family: 'Courier New', 'Fira Code', monospace;
+    font-weight: 600;
+    letter-spacing: 1px;
+    box-shadow: inset 0 0 20px rgba(0, 255, 0, 0.1), 0 8px 20px rgba(0,0,0,0.4);
+    border: 1px solid rgba(0, 255, 0, 0.3);
+    transition: all 0.2s;
+    scrollbar-width: thin;
+}
+
+.display:focus {
+    outline: none;
+    border-color: #0ff;
+    box-shadow: inset 0 0 15px rgba(0, 255, 255, 0.2), 0 0 0 2px rgba(0, 255, 255, 0.3);
+}
+
+/* Grid de botões */
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+button {
+    height: 72px;
+    border: none;
+    border-radius: 28px;
+    font-size: 26px;
+    font-weight: 600;
+    cursor: pointer;
+    background: rgba(25, 30, 45, 0.85);
+    backdrop-filter: blur(5px);
+    color: #f0f3ff;
+    transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+button:hover {
+    background: #2c3e66;
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4), 0 0 12px rgba(0, 200, 255, 0.5);
+    border-color: rgba(0, 200, 255, 0.6);
+}
+
+button:active {
+    transform: translateY(2px);
+    transition: 0.02s;
+}
+
+/* Botões de operador especiais */
+.operator {
+    background: linear-gradient(135deg, #ff8c00, #ff5e00);
+    color: white;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 12px rgba(255, 94, 0, 0.3);
+    border: 1px solid rgba(255, 140, 0, 0.5);
+}
+
+.operator:hover {
+    background: linear-gradient(135deg, #ff9e2a, #ff7015);
+    box-shadow: 0 8px 20px rgba(255, 94, 0, 0.5);
+    border-color: rgba(255, 160, 0, 0.8);
+}
+
+.equal {
+    background: linear-gradient(135deg, #00cc88, #009966);
+    color: white;
+    font-weight: bold;
+    box-shadow: 0 4px 15px rgba(0, 204, 102, 0.4);
+}
+
+.equal:hover {
+    background: linear-gradient(135deg, #00e6a0, #00bb77);
+    box-shadow: 0 8px 22px rgba(0, 204, 102, 0.6);
+}
+
+/* Botão de limpeza especial */
+.clear-btn {
+    background: rgba(180, 40, 60, 0.85);
+    color: #ffe0e0;
+    letter-spacing: 1px;
+}
+
+.clear-btn:hover {
+    background: #c73e5e;
+    box-shadow: 0 0 15px rgba(220, 60, 90, 0.5);
+}
+
+/* Botão zero ocupa 2 colunas */
+.zero-btn {
+    grid-column: span 2;
+}
+
+/* Indicador de efeito ao clicar */
+button:focus-visible {
+    outline: 2px solid cyan;
+}
+
+/* Scroll customizado do display */
+.display::-webkit-scrollbar {
+    height: 4px;
+}
+.display::-webkit-scrollbar-track {
+    background: #111;
+    border-radius: 10px;
+}
+.display::-webkit-scrollbar-thumb {
+    background: #0ff;
+    border-radius: 10px;
+}
+
+/* Animação de pulso para o relógio */
+@keyframes pulseGlow {
+    0%, 100% { text-shadow: 0 0 5px #0ff, 0 0 10px rgba(0,255,255,0.4);}
+    50% { text-shadow: 0 0 15px #0ff, 0 0 25px rgba(0,255,255,0.7);}
+}
+
+.clock {
+    animation: pulseGlow 2s infinite;
+}
+
+/* Responsividade */
+@media (max-width: 480px) {
+    .container {
+        width: 94%;
+        padding: 20px 16px;
+    }
+    button {
+        height: 62px;
+        font-size: 22px;
+    }
+    .display {
+        font-size: 34px;
+        height: 75px;
+        padding: 14px 18px;
+    }
+    .clock {
+        font-size: 26px;
+        padding: 8px 12px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="animated-bg"></div>
+<div class="wave-light"></div>
+<div class="particles" id="particles"></div>
+
+<div class="container">
+    <div class="clock" id="clock">00:00:00</div>
+    <div class="display" id="display" contenteditable="false">0</div>
+
+    <div class="buttons">
+        <button onclick="clearDisplay()" class="clear-btn">AC</button>
+        <button onclick="appendValue('/')" class="operator">÷</button>
+        <button onclick="appendValue('*')" class="operator">×</button>
+        <button onclick="appendValue('-')" class="operator">−</button>
+
+        <button onclick="appendValue('7')">7</button>
+        <button onclick="appendValue('8')">8</button>
+        <button onclick="appendValue('9')">9</button>
+        <button onclick="appendValue('+')" class="operator">+</button>
+
+        <button onclick="appendValue('4')">4</button>
+        <button onclick="appendValue('5')">5</button>
+        <button onclick="appendValue('6')">6</button>
+        <button onclick="calculate()" class="equal">=</button>
+
+        <button onclick="appendValue('1')">1</button>
+        <button onclick="appendValue('2')">2</button>
+        <button onclick="appendValue('3')">3</button>
+        <button onclick="appendValue('.')" class="operator">.</button>
+
+        <button onclick="appendValue('0')" class="zero-btn">0</button>
+        <button onclick="backspace()" class="clear-btn" style="background: #3a3f5e;">⌫</button>
+    </div>
+</div>
+
+<script>
+let display = document.getElementById("display");
+let currentExpression = "0";
+let lastResult = null;
+
+function updateDisplay() {
+    if (currentExpression === "" || currentExpression === undefined) {
+        currentExpression = "0";
+    }
+    // Limitar tamanho máximo para não quebrar layout
+    if (currentExpression.length > 32) {
+        currentExpression = currentExpression.slice(0, 32);
+    }
+    display.innerText = currentExpression;
+}
+
+function appendValue(value) {
+    // Evitar múltiplos operadores consecutivos
+    const lastChar = currentExpression.slice(-1);
+    const operators = ['+', '-', '*', '/'];
+    const isOperator = (ch) => operators.includes(ch);
+    
+    if (currentExpression === "0" && value !== '.') {
+        currentExpression = value;
+    } 
+    else if (isOperator(value) && isOperator(lastChar)) {
+        // substitui o último operador pelo novo
+        currentExpression = currentExpression.slice(0, -1) + value;
+    }
+    else if (value === '.' && (lastChar === '.' || currentExpression.split(/[\+\-\*\/]/).pop().includes('.'))) {
+        // evita múltiplos pontos no mesmo número
+        return;
+    }
+    else {
+        currentExpression += value;
+    }
+    updateDisplay();
+}
+
+function clearDisplay() {
+    currentExpression = "0";
+    lastResult = null;
+    updateDisplay();
+}
+
+function backspace() {
+    if (currentExpression.length === 1 || (currentExpression === "0")) {
+        currentExpression = "0";
+    } else {
+        currentExpression = currentExpression.slice(0, -1);
+        if (currentExpression === "") currentExpression = "0";
+    }
+    updateDisplay();
+}
+
+function calculate() {
+    try {
+        let expr = currentExpression;
+        // Substituir símbolos visuais por operadores JS válidos
+        let calcExpr = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+        
+        // Validação básica para evitar eval perigoso de strings vazias ou apenas operadores
+        if (calcExpr.match(/[+\-*/]$/)) {
+            display.innerText = "Erro";
+            setTimeout(() => {
+                if (currentExpression !== "Erro") updateDisplay();
+                else currentExpression = "0";
+                updateDisplay();
+            }, 800);
+            currentExpression = "0";
+            return;
+        }
+        
+        // Usar Function para maior segurança que eval puro (mas ainda seguro por ser controlado)
+        let result = Function('"use strict";return (' + calcExpr + ')')();
+        
+        if (isNaN(result) || !isFinite(result)) {
+            throw new Error("Operação inválida");
+        }
+        
+        // Arredondar para evitar decimais excessivos
+        result = parseFloat(result.toFixed(10));
+        // Remover trailing zeros desnecessários
+        let resultStr = String(result);
+        if (resultStr.includes('.')) {
+            resultStr = resultStr.replace(/\.?0+$/, '');
+        }
+        
+        currentExpression = resultStr;
+        lastResult = result;
+        updateDisplay();
+    } catch (error) {
+        display.innerText = "Erro";
+        currentExpression = "0";
+        setTimeout(() => {
+            if (display.innerText === "Erro") {
+                updateDisplay();
+            }
+        }, 1000);
+    }
+}
+
+// Relógio animado com data opcional (apenas hora)
+function updateClock() {
+    const now = new Date();
+    let h = String(now.getHours()).padStart(2, '0');
+    let m = String(now.getMinutes()).padStart(2, '0');
+    let s = String(now.getSeconds()).padStart(2, '0');
+    const clockElement = document.getElementById("clock");
+    clockElement.innerText = `${h}:${m}:${s}`;
+    
+    // Efeito extra: mudança sutil de cor baseada nos segundos (opcional)
+    const intensity = Math.sin(now.getSeconds() * Math.PI / 30) * 0.3 + 0.7;
+    clockElement.style.textShadow = `0 0 ${8 + intensity * 8}px #0ff, 0 0 ${15 + intensity * 10}px rgba(0,255,255,0.6)`;
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+// Sistema de partículas dinâmicas para fundo profissional
+function createParticles() {
+    const particlesContainer = document.getElementById('particles');
+    const particleCount = 55;
+    
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        const size = Math.random() * 5 + 2;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.animationDuration = `${Math.random() * 12 + 6}s`;
+        particle.style.animationDelay = `${Math.random() * 8}s`;
+        particle.style.opacity = Math.random() * 0.5 + 0.1;
+        particle.style.background = `radial-gradient(circle, rgba(${100 + Math.random() * 155}, ${200 + Math.random() * 55}, 255, 0.7), rgba(0,200,255,0.2))`;
+        particlesContainer.appendChild(particle);
+    }
+}
+
+// Adicionar efeito de ripple nos botões (opcional)
+function addRippleEffect() {
+    const btns = document.querySelectorAll('button');
+    btns.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            const ripple = document.createElement('span');
+            ripple.classList.add('ripple-effect');
+            const rect = btn.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+            ripple.style.position = 'absolute';
+            ripple.style.width = '10px';
+            ripple.style.height = '10px';
+            ripple.style.background = 'rgba(255,255,255,0.7)';
+            ripple.style.borderRadius = '50%';
+            ripple.style.transform = 'scale(0)';
+            ripple.style.transition = 'transform 0.4s ease-out, opacity 0.5s';
+            ripple.style.pointerEvents = 'none';
+            ripple.style.opacity = '1';
+            btn.style.position = 'relative';
+            btn.style.overflow = 'hidden';
+            btn.appendChild(ripple);
+            
+            requestAnimationFrame(() => {
+                ripple.style.transform = 'scale(30)';
+                ripple.style.opacity = '0';
+            });
+            
+            setTimeout(() => {
+                ripple.remove();
+                btn.style.overflow = '';
+            }, 500);
+        });
+    });
+}
+
+// Teclado suporte físico com melhorias
+document.addEventListener('keydown', (event) => {
+    const key = event.key;
+    const validKeys = ['0','1','2','3','4','5','6','7','8','9','+','-','*','/','.','Enter','Backspace','Delete','Escape'];
+    if (validKeys.includes(key)) {
+        event.preventDefault();
+        if (key === 'Enter') {
+            calculate();
+        } 
+        else if (key === 'Backspace') {
+            backspace();
+        }
+        else if (key === 'Delete' || key === 'Escape') {
+            clearDisplay();
+        }
+        else {
+            let mapped = key;
+            if (key === '*') mapped = '*';
+            if (key === '/') mapped = '/';
+            if (key === '-') mapped = '-';
+            if (key === '+') mapped = '+';
+            appendValue(mapped);
+        }
+    }
+});
+
+// Tratar eventos de colar texto para evitar quebras
+display.addEventListener('paste', (e) => {
+    e.preventDefault();
+    let pasted = (e.clipboardData || window.clipboardData).getData('text');
+    pasted = pasted.replace(/[^0-9+\-*/.%]/g, '');
+    if (pasted.length > 0) {
+        if (currentExpression === "0") currentExpression = pasted;
+        else currentExpression += pasted;
+        updateDisplay();
+    }
+});
+
+// Impedir edição direta do display sem filtro (mas manter consistência)
+display.addEventListener('keydown', (e) => {
+    e.preventDefault();
+});
+
+// Inicialização das partículas e ripple
+createParticles();
+addRippleEffect();
+
+// Garantir que ao carregar a expressão seja "0"
+clearDisplay();
+
+// Efeito de brilho flutuante extra no container (dinâmico)
+let hue = 0;
+setInterval(() => {
+    const container = document.querySelector('.container');
+    if (container) {
+        const glowIntensity = 0.1 + Math.sin(Date.now() * 0.003) * 0.05;
+        container.style.boxShadow = `0 20px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 255, 255, ${0.2 + glowIntensity * 0.2}), 0 0 ${25 + glowIntensity * 15}px rgba(0, 200, 255, ${0.3 + glowIntensity * 0.2})`;
+    }
+}, 200);
+
+// Animação dinâmica do fundo gradiente com sincronia com partículas
+let angle = 0;
+setInterval(() => {
+    const wave = document.querySelector('.wave-light');
+    if (wave) {
+        const offset = Math.sin(Date.now() * 0.001) * 3;
+        wave.style.transform = `translateX(${offset}%) translateY(${offset * 0.5}%) scale(1.05)`;
+    }
+}, 150);
+</script>
+
+</body>
+</html>
